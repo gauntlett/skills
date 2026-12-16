@@ -24,7 +24,7 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 
 ### 2. Identify the spec source
 
-Look for the originating spec, in this order:
+When the caller names the spec source (issue references or a path), use it and skip the search below. Otherwise look for the originating spec, in this order:
 
 1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker doc.
 2. A path the user passed as an argument.
@@ -68,7 +68,8 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 **Spec sub-agent prompt** should include:
 
 - Both diff commands and the commit list.
-- The path or fetched contents of the spec.
+- References to the spec (issue numbers or paths), and any context references the caller passed. The sub-agent fetches them itself through the workflow in the tracker doc. Paste the spec's contents only when it exists nowhere the sub-agent can fetch, such as a spec written only in the conversation.
+- Any scope the caller set, such as "judge against this ticket; work belonging to the spec's other tickets is out of scope".
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding."
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.

@@ -29,13 +29,17 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 4. Use a fresh **implementer subagent** for each ticket, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
    - calls the Skill tool with `tdd` to build the ticket;
-   - merges the integration branch tip into its own branch before reporting done
+   - puts the ticket reference in every commit message;
+   - merges the integration branch tip into its own branch;
+   - calls the Skill tool with `code-review`. Fixed point: the integration commit it just merged. Spec source: this ticket. Context: the parent spec and its other tickets, passed as references. Scope: judge the diff against this ticket, flag anything that contradicts the spec or gets in the way of another ticket, and treat work belonging to other tickets as out of scope;
+   - commits fixes for the findings it accepts, and reports each finding it rejects with its reason;
+   - merges the integration branch tip again if it moved, then reports done.
 
 5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.
 
-6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
+6. Re-read the spec's tickets and their blocking relationships from the issue tracker: tickets can be added during the run. If the **frontier** changed, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
-7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**.
+7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch, against the whole spec. Pass every finding the implementers rejected, with its reason, for the review to judge again. Ask it to also check across tickets: the same logic written by more than one ticket, pieces that don't fit together, and spec requirements no ticket covered. Fix all issues raised by the code review in a single fresh **implementer subagent**.
 
 8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
 
