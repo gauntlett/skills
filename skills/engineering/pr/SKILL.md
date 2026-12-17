@@ -18,7 +18,7 @@ Use this template for writing the PR body:
 
 ## Evidence
 
-- **Before:** <screenshot/output/failing test run>
+- **Before:** <screenshot/output/failing test run, or "not run">
   **After:** <screenshot/output/passing test run>
 
 ## Merge Danger
@@ -158,6 +158,8 @@ You may use one of these, you may use several, it is unlikely you will use all o
 ### Evidence
 
 Concrete evidence that the change works. Show a before and after.
+
+Quote only output you have seen, from your own run or shown in a sub-agent's report. When the old behaviour was never run, write "not run" under **Before**.
 
 Screenshots are S-tier - when the environment is set up for it and the change is visual.
 
