@@ -89,7 +89,7 @@ When you are building the change under review, settle every finding by these rul
 - **Reject**, and report with the reason: a bug claim that did not reproduce, and a judgement-call smell no written rule backs.
 - **Leave**, unfixed and reported: a finding in the first group you disagree with, a bug in code the diff did not change, a conflict with the spec or another ticket, and anything no rule here covers. A sub-agent leaves these to the session that started it; the main session decides them.
 
-When the fixes change behaviour and no later review will cover them, run this skill once more: the commit this review saw is the fixed point, and only those fixes are in scope. Settle those findings with no further review.
+When the fixes change behaviour or restructure code beyond renames and comments, and no later review will cover them, run this skill once more: the commit this review saw is the fixed point, and only those fixes are in scope. Settle those findings with no further review.
 
 ## Why two axes
 

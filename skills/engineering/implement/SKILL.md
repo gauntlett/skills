@@ -6,9 +6,9 @@ disable-model-invocation: true
 
 Implement the work described by the user in the spec or tickets.
 
-If the user passes a ticket reference, fetch it (and its spec, if any) from the issue tracker and state its title before starting. If the reference is ambiguous, ask. If a blocker is still open, or was closed as not planned, say which and ask before starting.
+If the user passes a ticket reference, fetch it (and its spec, if any) from the issue tracker and state its title before starting. If the reference is ambiguous, ask. If it isn't labelled `ready-for-agent`, name what is still open and ask before starting. If a blocker is still open, or was closed as not planned, say which and ask before starting. Read blockers from the tracker's links, since the ticket's text need not list them: on GitHub, `gh issue view <n> --json parent,blockedBy`, then `--json stateReason` for each closed blocker.
 
-Call the Skill tool with "tdd" where possible, at pre-agreed seams.
+Before the first edit, call the Skill tool with "tdd" and build test-first at pre-agreed seams. Skip it only when no automated test can cover the change, and say so.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 

@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
 # Human-in-the-loop reproduction loop.
-# Copy this file, edit the steps below, and run it.
-# The agent runs the script; the user follows prompts in their terminal.
-#
-# Usage:
-#   bash hitl-loop.template.sh
+# Copy this file and edit the steps below.
+# The user runs this in their own terminal: `bash <copy> | tee <file>`; the agent then reads <file>.
 #
 # Two helpers:
 #   step "<instruction>"          → show instruction, wait for Enter
@@ -12,7 +9,7 @@
 #
 # At the end, captured values are printed as KEY=VALUE for the agent to parse.
 #
-# `capture` prints its value back to the terminal, where the agent reads it,
+# Captured values end up in <file>, where the agent reads them,
 # so capture observations, and leave signing in to the user as a `step`.
 
 set -euo pipefail
