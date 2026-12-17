@@ -28,7 +28,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 4. Use a fresh **implementer subagent** for each ticket, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
-   - calls the Skill tool with `tdd` to build the ticket;
+   - calls the Skill tool with `tdd` to build the ticket, and shows in its report every new test failing on the integration commit it started from, with the repository's own check for that where it has one;
    - puts the ticket reference in every commit message;
    - merges the integration branch tip into its own branch;
    - calls the Skill tool with `code-review`. Fixed point: the integration commit it just merged. Spec source: this ticket. Context: the parent spec and its other tickets, passed as references. Scope: judge the diff against this ticket, flag anything that contradicts the spec or gets in the way of another ticket, and treat work belonging to other tickets as out of scope;
