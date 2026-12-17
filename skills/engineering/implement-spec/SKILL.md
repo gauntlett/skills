@@ -24,7 +24,7 @@ Keep one **notes directory** for the run, outside the repo and readable by every
 
 1. Read the spec and tickets to understand the task graph.
 
-2. (optional) Use an **exploration subagent** to conduct any exploration required by the tickets - relevant codebase files or external documentation. It saves its markdown notes in the **notes directory**. This lets **implementer subagents** focus on implementation rather than exploration.
+2. (optional) Explore with one `scout` subagent per ticket, run in parallel. Give each its ticket and the spec as references, the other tickets of this run as its sibling tickets, and the path of its ticket's note in the **notes directory** to write its brief to. Then read the briefs' sections on ground shared with sibling tickets: tickets that change the same functions run one after another, and you hand out the number of every new numbered file (a migration, a decision record) in the shared brief. This lets **implementer subagents** focus on implementation rather than exploration.
 
 3. Create the integration branch, checked out in a worktree of its own: never in a checkout that a live install or skill link points into, since every merge changes what that install runs. If the issue tracker closes work through PRs, or the user asks for one, open a draft PR after the first merge in step 5 (a branch with no commits ahead of main can't open one), marked as closing every ticket it builds, and the spec when no ticket is left open for the user.
 
@@ -34,7 +34,7 @@ Keep one **notes directory** for the run, outside the repo and readable by every
    - puts the ticket reference in every commit message;
    - merges the integration branch tip into its own branch;
    - calls the Skill tool with `code-review`. Fixed point: the integration commit it just merged. Spec source: this ticket. Context: the parent spec and its other tickets, passed as references. Scope: judge the diff against this ticket, flag anything that contradicts the spec or gets in the way of another ticket, and treat work belonging to other tickets as out of scope;
-   - commits fixes for the findings it accepts, and reports each finding it rejects with its reason;
+   - commits a fix for every finding that cites a written rule (the repository's documented standards, its decision records, or the user's instructions) and for every bug claim it reproduced, or reports the finding as one needing the main session's decision; it rejects only bug claims that did not reproduce and judgement-call smells no written rule backs, and reports each rejection with its reason;
    - merges the integration branch tip again if it moved, then reports done.
 
 5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.
