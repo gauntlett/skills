@@ -59,6 +59,8 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.
 
+Pass on what the caller set: its scope (such as "judge against this ticket; work belonging to the spec's other tickets is out of scope") and context references to both sub-agents, and each extra check or earlier finding to the axis the caller names, or to both when it names none.
+
 **Standards sub-agent prompt** should include:
 
 - Both diff commands and the commit list.
@@ -68,8 +70,7 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 **Spec sub-agent prompt** should include:
 
 - Both diff commands and the commit list.
-- References to the spec (issue numbers or paths), and any context references the caller passed. The sub-agent fetches them itself through the workflow in the tracker doc. Paste the spec's contents only when it exists nowhere the sub-agent can fetch, such as a spec written only in the conversation.
-- Any scope the caller set, such as "judge against this ticket; work belonging to the spec's other tickets is out of scope".
+- References to the spec (issue numbers or paths). The sub-agent fetches them, and the caller's context references, itself through the workflow in the tracker doc. Paste the spec's contents only when it exists nowhere the sub-agent can fetch, such as a spec written only in the conversation.
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding."
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
