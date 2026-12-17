@@ -18,7 +18,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 Keep one **notes directory** for the run, outside the repo and readable by every subagent. It holds:
 
-- `shared.md`, the brief every implementer shares: rules of the repo and the user's machine that no ticket states, the **finding rules** below, and the build order and file numbers set in step 4;
+- `shared.md`, the brief every implementer shares: rules of the repo and the user's machine that no ticket states, the **finding rules** below, the build order, file numbers and helper owners set in step 4, and how to use what worktrees share (databases, containers, caches, ports, installed tools): a scratch copy or name prefix of its own, or read-only;
 - `<ticket>-scout.md`, the scout's brief for one ticket;
 - `<ticket>-notes.md`, what that ticket's implementer leaves for later tickets: names, paths and functions it created, where it departed from its ticket, the findings it rejected with their reasons, and anything unresolved.
 
@@ -34,7 +34,9 @@ Each implementer reads `shared.md`, its own scout brief and the notes of every m
 
 3. Create the integration branch in a worktree of its own, from the up-to-date default branch: `git fetch`, then `git worktree add --no-track .claude/worktrees/<name> -b <integration branch> origin/<default branch>` (the local default branch when there is no remote). Merges then never change a checkout that a live install or skill link points into. Move into it with the EnterWorktree tool (`path`) before starting any other subagent: with `worktree.baseRef` set to `head`, each implementer worktree then starts from the integration branch tip (verified against Claude Code 2.1.352). Set it up so the project's checks run there. If the issue tracker closes work through PRs, or the user asks for one, open a draft PR after the first merge in step 6 (a branch with no commits ahead of main can't open one), marked as closing every ticket it builds, and the spec when none of its tickets stays open.
 
-4. Scout each ticket on the frontier just before it is built, with one `scout` subagent per ticket, run in parallel. Give each its ticket and the spec as references, the other tickets about to be built or still being built as its sibling tickets, and the path of its scout brief. Then read the briefs' sections on ground shared with sibling tickets and write two things in `shared.md`: the order of tickets that change the same functions, which run one after another, and the number of every new numbered file (a migration, a decision record).
+4. Scout each ticket on the frontier just before it is built, with one `scout` subagent per ticket, run in parallel. Give each its ticket and the spec as references, the other tickets about to be built or still being built as its sibling tickets, and the path of its scout brief. Then read the briefs' sections on ground shared with sibling tickets and write in `shared.md`:
+   - the build order: two tickets run one after another when both change the same function, test helper, database table or interface, or when one uses something the other adds. Any other shared file holds no ticket back. Send an "unknown" back to its scout to settle first;
+   - the number of every new numbered file (a migration, a decision record), and which ticket adds each helper that more than one needs.
 
 5. Use a fresh **implementer subagent** for each scouted ticket whose predecessors in `shared.md` are merged, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is at the integration branch tip before starting; if not, it creates its branch from that tip with `git checkout -b <ticket branch> <integration branch>`;
@@ -43,17 +45,17 @@ Each implementer reads `shared.md`, its own scout brief and the notes of every m
    - merges the integration branch tip into its own branch;
    - calls the Skill tool with `code-review`. Fixed point: the integration commit it just merged. Spec source: this ticket. Context: the parent spec and its other tickets, passed as references. Scope: judge the diff against this ticket, flag anything that contradicts the spec or gets in the way of another ticket, and treat work belonging to other tickets as out of scope;
    - settles every finding by the **finding rules** below;
-   - merges the integration branch tip again if it moved, writes its `<ticket>-notes.md`, then reports done.
+   - merges the integration branch tip again if it moved, runs the project's full check command on its final commit, writes its `<ticket>-notes.md`, then reports done with that commit and the check's closing line as printed.
 
-6. Once an **implementer subagent** completes, decide the findings it left to you and send any fix back to it. Then merge its work to the integration branch with a **merger subagent**, which also runs the project's full check command on the merged result and, once it passes and the repo has a remote, pushes the integration branch. Run one merger at a time. When the checks fail, have a fresh subagent fix them, rerun them and push before any other ticket starts or merges.
+6. Once an **implementer subagent** completes, decide the findings it left to you and send any fix back to it. Then merge its work to the integration branch with a **merger subagent**, which also runs the project's full check command on the merged result and, once it passes and the repo has a remote, pushes the integration branch. Run one merger at a time. The merger skips the check only when `git rev-parse "HEAD^{tree}"` prints the same for the merge and the ticket branch tip, and the implementer's report shows the check passing on that tip. When the merge conflicts, the merger runs `git merge --abort`, and the ticket's implementer merges the new tip into its own branch, resolves the conflicts and repeats its last step. When the checks fail, have a fresh subagent fix them, rerun them and push before any other ticket starts or merges.
 
 7. Re-read the spec's tickets and their blocking relationships from the issue tracker: tickets can be added during the run. Return to step 4 for tickets new to the **frontier**, and to step 5 for scouted tickets whose predecessors are now merged. This allows for maximum concurrency.
 
 8. Once no ticket is left on the frontier or being built, call the Skill tool with `code-review` on the integration branch. Fixed point: the default branch. Spec source: the whole spec. Scope: tickets that stay open for the user are out of scope. Pass each axis its extra work:
-   - Standards: the same logic written by more than one ticket, and the smells implementers rejected, each with its reason, to judge again;
+   - Standards: the same logic written by more than one ticket, the smells implementers rejected, each with its reason, to judge again, and every conflict resolution of the run, read from `git log --merges --remerge-diff <default branch>..HEAD`;
    - Spec: requirements no ticket covered, pieces that don't fit together, and the bug claims implementers rejected, each with its reason, to judge again.
 
-   A single fresh **implementer subagent** settles the findings by the **finding rules**, and its work is merged as in step 6. Then reconcile the leftovers, where the user's instructions name a skill for it, before step 9: build each ticket it files for this branch through steps 4 to 6, without repeating this step.
+   A single fresh **implementer subagent** settles the findings by the **finding rules**. When its fixes change behaviour, it calls `code-review` once more before reporting done, with the integration commit this review saw as the fixed point and only those fixes as the scope, and settles those findings with no further review. Its work is merged as in step 6. Then reconcile the leftovers, where the user's instructions name a skill for it, before step 9: build each ticket it files for this branch through steps 4 to 6, without repeating this step.
 
 9. If a draft PR exists, rewrite its body (with the closing references from step 3 brought up to date), comment the code review's reports on it, confirm its `headRefOid` equals the local integration branch tip, and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
 
