@@ -10,7 +10,7 @@ The issue tracker should have been provided to you. If not, tell the user to run
 
 The goal is the entire spec implemented on a single **integration branch**, with every ticket resolved the way the issue tracker closes work.
 
-The tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of tickets which are ready to be grabbed. A ticket is on the frontier only when it is marked `ready-for-agent` and every blocker is closed or merged into the integration branch. A ticket marked anything else, or blocked by something this run will not build, stays open for the user.
+The tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of tickets which are ready to be grabbed. A ticket is on the frontier only when it is marked `ready-for-agent` and every blocker is closed as completed or merged into the integration branch. When a blocker was closed as not planned, ask the user whether the ticket still stands. A ticket marked anything else, or blocked by something this run will not build, stays open for the user.
 
 Delegate all hands-on work, including debugging, to subagents, each started with a fresh context window.
 
@@ -18,7 +18,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 Keep one **notes directory** for the run, outside the repo and readable by every subagent. It holds:
 
-- `shared.md`, the brief every implementer shares: rules of the repo and the user's machine that no ticket states, the **finding rules** below, the build order, file numbers and helper owners set in step 4, and how to use what worktrees share (databases, containers, caches, ports, installed tools): a scratch copy or name prefix of its own, or read-only;
+- `shared.md`, the brief every implementer shares: rules of the repo and the user's machine that no ticket states, the build order, file numbers and helper owners set in step 4, and how to use what worktrees share (databases, containers, caches, ports, installed tools): a scratch copy or name prefix of its own, or read-only;
 - `<ticket>-scout.md`, the scout's brief for one ticket;
 - `<ticket>-notes.md`, what that ticket's implementer leaves for later tickets: names, paths and functions it created, where it departed from its ticket, the findings it rejected with their reasons, and anything unresolved.
 
@@ -44,7 +44,7 @@ Each implementer reads `shared.md`, its own scout brief and the notes of every m
    - puts the ticket reference in every commit message;
    - merges the integration branch tip into its own branch;
    - calls the Skill tool with `code-review`. Fixed point: the integration commit it just merged. Spec source: this ticket. Context: the parent spec and its other tickets, passed as references. Scope: judge the diff against this ticket, flag anything that contradicts the spec or gets in the way of another ticket, and treat work belonging to other tickets as out of scope;
-   - settles every finding by the **finding rules** below;
+   - settles every finding by that skill's finding rules; the review in step 8 covers these fixes, except for a ticket built after it;
    - merges the integration branch tip again if it moved, runs the project's full check command on its final commit, writes its `<ticket>-notes.md`, then reports done with that commit and the check's closing line as printed.
 
 6. Once an **implementer subagent** completes, decide the findings it left to you and send any fix back to it. Then merge its work to the integration branch with a **merger subagent**, which also runs the project's full check command on the merged result and, once it passes and the repo has a remote, pushes the integration branch. Run one merger at a time. The merger skips the check only when `git rev-parse "HEAD^{tree}"` prints the same for the merge and the ticket branch tip, and the implementer's report shows the check passing on that tip. When the merge conflicts, the merger runs `git merge --abort`, and the ticket's implementer merges the new tip into its own branch, resolves the conflicts and repeats its last step. When the checks fail, have a fresh subagent fix them, rerun them and push before any other ticket starts or merges.
@@ -55,14 +55,8 @@ Each implementer reads `shared.md`, its own scout brief and the notes of every m
    - Standards: the same logic written by more than one ticket, the smells implementers rejected, each with its reason, to judge again, and every conflict resolution of the run, read from `git log --merges --remerge-diff <default branch>..HEAD`;
    - Spec: requirements no ticket covered, pieces that don't fit together, and the bug claims implementers rejected, each with its reason, to judge again.
 
-   A single fresh **implementer subagent** settles the findings by the **finding rules**. When its fixes change behaviour, it calls `code-review` once more before reporting done, with the integration commit this review saw as the fixed point and only those fixes as the scope, and settles those findings with no further review. Its work is merged as in step 6. Then reconcile the leftovers, where the user's instructions name a skill for it, before step 9: build each ticket it files for this branch through steps 4 to 6, without repeating this step.
+   A single fresh **implementer subagent** settles the findings by that skill's finding rules. No later review covers its fixes, so when they change behaviour it runs the one more review those rules ask for before reporting done. Its work is merged as in step 6. Then reconcile the leftovers, where the user's instructions name a skill for it, before step 9: build each ticket it files for this branch through steps 4 to 6, without repeating this step.
 
 9. If a draft PR exists, rewrite its body (with the closing references from step 3 brought up to date), comment the code review's reports on it, confirm its `headRefOid` equals the local integration branch tip, and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
 
 10. Remove every **implementer subagent** worktree and its branches (the ticket branch and `worktree-agent-*`). Keep the integration worktree until its branch is merged.
-
-## Finding rules
-
-- **Fix**, in the code under review: a requirement that is missing, partial or wrong; behaviour the diff added that neither the ticket, the spec nor the user's instructions ask for (remove it); a breach of a written rule (the repository's documented standards, its decision records, or the user's instructions); a bug claim you reproduced.
-- **Reject**, and report with the reason: a bug claim that did not reproduce, and a judgement-call smell no written rule backs.
-- **Leave to the main session**, unfixed and reported: a finding in the first group you disagree with, a bug in code the diff did not change, a conflict with the spec or another ticket, and anything no rule here covers.

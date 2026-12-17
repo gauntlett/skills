@@ -81,6 +81,16 @@ Present the two reports under `## Standards` and `## Spec` headings, verbatim or
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
+## Finding rules
+
+When you are building the change under review, settle every finding by these rules. When the user asked only for a review, report and stop.
+
+- **Fix**, in the code under review: a requirement that is missing, partial or wrong; behaviour the diff added that neither the ticket, the spec nor the user's instructions ask for (remove it); a breach of a written rule (the repository's documented standards, its decision records, or the user's instructions); a bug claim you reproduced.
+- **Reject**, and report with the reason: a bug claim that did not reproduce, and a judgement-call smell no written rule backs.
+- **Leave**, unfixed and reported: a finding in the first group you disagree with, a bug in code the diff did not change, a conflict with the spec or another ticket, and anything no rule here covers. A sub-agent leaves these to the session that started it; the main session decides them.
+
+When the fixes change behaviour and no later review will cover them, run this skill once more: the commit this review saw is the fixed point, and only those fixes are in scope. Settle those findings with no further review.
+
 ## Why two axes
 
 A change can pass one axis and fail the other:
