@@ -85,7 +85,7 @@ End with a one-line summary: total findings per axis, and the worst issue _withi
 
 When you are building the change under review, settle every finding by these rules. When the user asked only for a review, report and stop.
 
-- **Fix**, in the code under review: a requirement that is missing, partial or wrong; behaviour the diff added that neither the ticket, the spec nor the user's instructions ask for (remove it); a breach of a written rule (the repository's documented standards, its decision records, or the user's instructions); a bug claim you reproduced; a smell no written rule backs that would make the next change to this code harder or riskier, when the fix stays within code the diff touches.
+- **Fix**, in the code under review: a requirement that is missing, partial or wrong; behaviour the diff added that neither the ticket, the spec nor the user's instructions ask for (remove it); a breach of a written rule (the repository's documented standards, its decision records, or the user's instructions); a bug claim you reproduced; a test an empty, constant or inverted implementation would still pass; a smell no written rule backs that would make the next change to this code harder or riskier, when the fix stays within code the diff touches.
 - **Reject**, and report with the reason: a bug claim that did not reproduce, and a smell no written rule backs that is only a matter of taste.
 - **Leave**, unfixed and reported: a finding in the first group you disagree with, a bug in code the diff did not change, a smell that is real but needs a wider rework (name the rework), a conflict with the spec or another ticket, and anything no rule here covers. A sub-agent leaves these to the session that started it; the main session decides them.
 
