@@ -38,7 +38,7 @@ Search the repo for every file that documents how code should be written. When `
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 
 - **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
-- **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Like any standard here, skip anything tooling already enforces.
+- **A written rule outranks the label.** Each smell is a labelled heuristic ("possible Feature Envy"). A smell that matches a written rule (a repo standard or the user's instructions) is reported as a breach of that rule instead. Like any standard here, skip anything tooling already enforces.
 
 Each smell reads *what it is* → *how to fix*; match it against the diff:
 
@@ -65,7 +65,7 @@ Pass on what the caller set: its scope (such as "judge against this ticket; work
 
 - Both diff commands and the commit list.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); (b) any baseline smell you spot: name it and quote the hunk; and (c) any new or changed test that an empty, constant or inverted implementation would still pass: name the test and that implementation. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces."
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); (b) any baseline smell you spot: name it and quote the hunk; and (c) any new or changed test that an empty, constant or inverted implementation would still pass: name the test and that implementation. Report a smell that matches a written rule (a repo standard or the user's instructions) under (a), citing that rule; report the rest under (b) as smells. A documented repo standard overrides the baseline. Skip anything tooling enforces."
 
 **Spec sub-agent prompt** should include:
 
@@ -83,11 +83,11 @@ End with a one-line summary: total findings per axis, and the worst issue _withi
 
 ## Finding rules
 
-When you are building the change under review, settle every finding by these rules. When the user asked only for a review, report and stop.
+When you are building the change under review, settle every finding by these rules, whatever grade the reviewer gave it ("judgement call", "optional", "low priority"). Whether a problem predates the change does not matter; only whether the diff touches that code does. When the user asked only for a review, report and stop.
 
 - **Fix**, in the code under review: a requirement that is missing, partial or wrong; behaviour the diff added that neither the ticket, the spec nor the user's instructions ask for (remove it); a breach of a written rule (the repository's documented standards, its decision records, or the user's instructions); a bug claim you reproduced; a test an empty, constant or inverted implementation would still pass; a smell no written rule backs that would make the next change to this code harder or riskier, when the fix stays within code the diff touches.
-- **Reject**, and report with the reason: a bug claim that did not reproduce, and a smell no written rule backs that is only a matter of taste.
-- **Leave**, unfixed and reported: a finding in the first group you disagree with, a bug in code the diff did not change, a smell that is real but needs a wider rework (name the rework), a conflict with the spec or another ticket, and anything no rule here covers. A sub-agent leaves these to the session that started it; the main session decides them.
+- **Reject**, and report with the reason: a bug claim that did not reproduce; a finding that the code, a command's output, or a quote from the spec, the ticket, a written rule or the user shows is false (cite it); and a smell no written rule backs that is only a matter of taste.
+- **Leave**, unfixed and reported: a bug in code the diff did not change, a smell that is real but needs a wider rework (name the rework), a conflict with the spec or another ticket, and anything no rule here covers. A sub-agent leaves these to the session that started it; the main session decides them.
 
 When the fixes change behaviour or restructure code beyond renames and comments, and no later review will cover them, run this skill once more: the commit this review saw is the fixed point, and only those fixes are in scope. Settle those findings with no further review: fix a smell no written rule backs only when a rename or comment settles it, and leave the other real ones.
 

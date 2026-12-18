@@ -43,6 +43,7 @@ Each implementer reads `shared.md`, its own scout brief and the notes of every m
 5. Use a fresh **implementer subagent** for each scouted ticket whose predecessors in `shared.md` are merged, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is at the integration branch tip before starting; if not, it creates its branch from that tip with `git checkout -b <ticket branch> <integration branch>`;
    - calls the Skill tool with `tdd` to build the ticket, and shows in its report every new test failing on its assertion: on the integration commit it started from when the code under test exists there, otherwise on the tdd skill's wrong-value placeholder, with the repository's own check for that where it has one;
+   - once its tests pass, does the pass in "Refactor before review" in AGENTS.md;
    - puts the ticket reference in every commit message;
    - merges the integration branch tip into its own branch;
    - calls the Skill tool with `code-review`. Fixed point: the integration commit it just merged. Spec source: this ticket. Context: the parent spec and its other tickets, passed as references. Scope: judge the diff against this ticket, flag anything that contradicts the spec or gets in the way of another ticket, and treat work belonging to other tickets as out of scope;
