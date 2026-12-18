@@ -22,7 +22,7 @@ Keep one **notes directory** for the run, outside the repo and readable by every
 - `<ticket>-scout.md`, the scout's brief for one ticket;
 - `<ticket>-notes.md`, what that ticket's implementer leaves for later tickets: names, paths and functions it created, where it departed from its ticket, the findings it rejected with their reasons, and anything unresolved.
 
-Each implementer reads `shared.md`, its own scout brief and the notes of every merged ticket before starting, and rechecks what the brief says about any file changed since the commit it names.
+Each implementer reads `shared.md`, its own scout brief and the notes of every merged ticket before starting, and rechecks what the brief says about any file changed since the commit it names. It fills a gap next to what the brief points at by reading or searching itself, and sends anything wider to the session that started it, which puts the question to that ticket's scout and passes the answer back.
 
 **Implementer subagents** should be run in the background where possible for maximum concurrency.
 
