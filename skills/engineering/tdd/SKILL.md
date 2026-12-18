@@ -35,5 +35,6 @@ When the shape of that interface is itself in question (how deep the module is, 
 ## Rules of the loop
 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
+  - **Red means the assertion fails.** A compile error, a missing import or an undefined function proves only that the code doesn't exist yet. When the code under test is new, give it a placeholder body that returns a wrong value, never a change to the test, run the test, and see it fail on the assertion. Then replace the placeholder with the real code. A bug fix needs no placeholder: the current code already fails the assertion.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 - **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.
