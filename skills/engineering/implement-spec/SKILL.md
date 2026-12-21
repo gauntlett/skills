@@ -12,7 +12,7 @@ The goal is the entire spec implemented on a single **integration branch**, with
 
 The tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of tickets which are ready to be grabbed. A ticket is on the frontier only when it is marked `ready-for-agent` and every blocker is closed as completed or merged into the integration branch. When a blocker was closed as not planned, ask the user whether the ticket still stands. A ticket marked anything else, or blocked by something this run will not build, stays open for the user.
 
-Delegate all hands-on work, including debugging, to subagents, each started with a fresh context window. The one command you run yourself is the merge script of step 6.
+Delegate all hands-on work, including debugging, to subagents, each started with a fresh context window. The merge script of step 6 is the exception: run it yourself.
 
 Communication to and from subagents should be sparse. Communicate primarily through **context pointers**: to the spec, tickets, research notes, and previous commits. Don't duplicate information already available via pointers.
 
@@ -54,12 +54,13 @@ Each implementer reads `shared.md`, its own scout brief and the notes of every m
 
    `~/.claude-pocock/scripts/merge-ticket.sh <integration worktree> <ticket branch> <integration branch tip> <commit the implementer reported> '<merge message>' <notes directory>`
 
-   The script merges without fast-forward, commits what changed in the notes directory, pushes when the repo has a remote named `origin`, and prints one line. Act on that line:
-   - `same tree outside the notes`, and the implementer's report shows the check passing on the commit it reported: the merge is done.
-   - `differs outside the notes`, or the report shows no passing check on that commit: before any other ticket starts or merges, a **merger subagent** runs the project's full check command on the merged result. When the check fails, a fresh subagent fixes it, reruns it and pushes.
-   - `conflict` (exit 3, the merge aborted): the ticket's implementer merges the new tip into its own branch, resolves the conflicts and repeats its last step.
-   - `refused` (exit 1, nothing changed): the line gives the reason. A branch that moved: read its new commits, then run the script again with the commit it is at. An uncommitted file outside the notes: find the subagent that left it, have it committed or removed, and run the script again. `already holds`: this ticket's merge was made earlier, so check that the notes are committed and the branch pushed.
-   - any other exit: the script's header says what each status means and stderr carries git's message. Before the next merge, bring the run to the state a finished merge leaves: the merge commit on the integration branch or the branch where it was, the notes committed, and the branch pushed when there is a remote.
+   Both commits are ids, such as `git rev-parse` prints. The script merges without fast-forward, commits what changed in the notes directory, pushes when the repo has a remote named `origin`, and prints one line. Act on its exit status and that line:
+   - exit 0 with `same tree outside the notes`, and the implementer's report shows the check passing on the commit it reported: the merge is done.
+   - exit 0 with `differs outside the notes`, or the report shows no passing check on that commit: before any other ticket starts or merges, a **merger subagent** runs the project's full check command on the merged result. When the check fails, a fresh subagent fixes it, reruns it and pushes.
+   - exit 3, `conflict` (the merge aborted): the ticket's implementer merges the new tip into its own branch, resolves the conflicts and repeats its last step.
+   - exit 1, `refused` (nothing changed): the line gives the reason. A branch that moved: read its new commits, then run the script again with the commit it is at. An uncommitted file outside the notes: find the subagent that left it, have it committed or removed, and run the script again. `already holds`: look for this ticket's merge in `git log --merges`. When it is there, check that the notes are committed and the branch pushed. When it is not, the ticket branch has no commit of its own: send the ticket back to its implementer.
+   - exit 4, `push failed`: the merge and the notes are committed on the local branch only. Get the push through, then act on the line's verdict as for exit 0.
+   - exit 2: stderr carries the reason, and the script's header says which messages mean something changed. Before the next merge, reach one of two states: the integration branch back at the commit it was at, or the merge commit on it with the notes committed and the branch pushed.
 
 7. Re-read the spec's tickets and their blocking relationships from the issue tracker: tickets can be added during the run. Return to step 4 for tickets new to the **frontier**, and to step 5 for scouted tickets whose predecessors are now merged. This allows for maximum concurrency.
 
