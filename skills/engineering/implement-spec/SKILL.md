@@ -50,7 +50,16 @@ Each implementer reads `shared.md`, its own scout brief and the notes of every m
    - settles every finding by that skill's finding rules; the review in step 8 covers these fixes, except for a ticket built after it;
    - merges the integration branch tip again if it moved, runs the project's full check command on its final commit, writes its `<ticket>-notes.md`, then reports done with that commit and the check's closing line as printed.
 
-6. Once an **implementer subagent** completes, decide the findings it left to you and send any fix back to it. Then merge its work to the integration branch with a **merger subagent**, which also runs the project's full check command on the merged result and, once it passes and the repo has a remote, pushes the integration branch. Run one merger at a time. After the merge, the merger commits what changed in the notes directory. It skips the check only when `git diff --quiet <ticket branch tip> HEAD -- . ':(exclude)<notes directory>'` exits 0 (the merge differs from the ticket branch tip in the notes alone), and the implementer's report shows the check passing on that tip. When the merge conflicts, the merger runs `git merge --abort`, and the ticket's implementer merges the new tip into its own branch, resolves the conflicts and repeats its last step. When the checks fail, have a fresh subagent fix them, rerun them and push before any other ticket starts or merges.
+6. Once an **implementer subagent** completes, decide the findings it left to you and send any fix back to it. Then merge its work to the integration branch yourself, one merge at a time:
+
+   `~/.claude-pocock/scripts/merge-ticket.sh <integration worktree> <ticket branch> <integration branch tip> <commit the implementer reported> '<merge message>' <notes directory>`
+
+   The script merges without fast-forward, commits what changed in the notes directory, pushes when the repo has a remote named `origin`, and prints one line. Act on that line:
+   - `same tree outside the notes`, and the implementer's report shows the check passing on the commit it reported: the merge is done.
+   - `differs outside the notes`, or the report shows no passing check on that commit: before any other ticket starts or merges, a **merger subagent** runs the project's full check command on the merged result. When the check fails, a fresh subagent fixes it, reruns it and pushes.
+   - `conflict` (exit 3, the merge aborted): the ticket's implementer merges the new tip into its own branch, resolves the conflicts and repeats its last step.
+   - `refused` (exit 1, nothing changed): the line names the branch that moved or the uncommitted file. Settle it and run the script again.
+   - any other exit: the script's header says what each status means and stderr carries git's message. Settle it before the next merge.
 
 7. Re-read the spec's tickets and their blocking relationships from the issue tracker: tickets can be added during the run. Return to step 4 for tickets new to the **frontier**, and to step 5 for scouted tickets whose predecessors are now merged. This allows for maximum concurrency.
 
