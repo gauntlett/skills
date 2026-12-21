@@ -12,7 +12,7 @@ The goal is the entire spec implemented on a single **integration branch**, with
 
 The tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of tickets which are ready to be grabbed. A ticket is on the frontier only when it is marked `ready-for-agent` and every blocker is closed as completed or merged into the integration branch. When a blocker was closed as not planned, ask the user whether the ticket still stands. A ticket marked anything else, or blocked by something this run will not build, stays open for the user.
 
-Delegate all hands-on work, including debugging, to subagents, each started with a fresh context window.
+Delegate all hands-on work, including debugging, to subagents, each started with a fresh context window. The one command you run yourself is the merge script of step 6.
 
 Communication to and from subagents should be sparse. Communicate primarily through **context pointers**: to the spec, tickets, research notes, and previous commits. Don't duplicate information already available via pointers.
 
@@ -58,8 +58,8 @@ Each implementer reads `shared.md`, its own scout brief and the notes of every m
    - `same tree outside the notes`, and the implementer's report shows the check passing on the commit it reported: the merge is done.
    - `differs outside the notes`, or the report shows no passing check on that commit: before any other ticket starts or merges, a **merger subagent** runs the project's full check command on the merged result. When the check fails, a fresh subagent fixes it, reruns it and pushes.
    - `conflict` (exit 3, the merge aborted): the ticket's implementer merges the new tip into its own branch, resolves the conflicts and repeats its last step.
-   - `refused` (exit 1, nothing changed): the line names the branch that moved or the uncommitted file. Settle it and run the script again.
-   - any other exit: the script's header says what each status means and stderr carries git's message. Settle it before the next merge.
+   - `refused` (exit 1, nothing changed): the line gives the reason. A branch that moved: read its new commits, then run the script again with the commit it is at. An uncommitted file outside the notes: find the subagent that left it, have it committed or removed, and run the script again. `already holds`: this ticket's merge was made earlier, so check that the notes are committed and the branch pushed.
+   - any other exit: the script's header says what each status means and stderr carries git's message. Before the next merge, bring the run to the state a finished merge leaves: the merge commit on the integration branch or the branch where it was, the notes committed, and the branch pushed when there is a remote.
 
 7. Re-read the spec's tickets and their blocking relationships from the issue tracker: tickets can be added during the run. Return to step 4 for tickets new to the **frontier**, and to step 5 for scouted tickets whose predecessors are now merged. This allows for maximum concurrency.
 
