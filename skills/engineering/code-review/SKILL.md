@@ -57,7 +57,7 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 ### 4. Spawn both sub-agents in parallel
 
-Each reviewer is a sub-agent unless the user's instructions name another way to run it. Issue both sub-agent calls together, in the foreground, and aggregate the reports they return. Until both have reported, change and commit nothing in the checkout they are reading, even when a message asks for it: they read files and run checks there.
+Each reviewer is a sub-agent unless the user's instructions name another way to run it. Issue both sub-agent calls together, in the foreground, and aggregate the reports they return. When the caller gives a reviewer a path for its report, that reviewer also writes the report there, word for word as it returns it. Until both have reported, change and commit nothing in the checkout they are reading, even when a message asks for it: they read files and run checks there.
 
 Pass on what the caller set: its scope (such as "judge against this ticket; work belonging to the spec's other tickets is out of scope") and context references to both sub-agents, and each extra check or earlier finding to the axis the caller names, or to both when it names none.
 
