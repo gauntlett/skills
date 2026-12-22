@@ -57,7 +57,7 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 ### 4. Spawn both sub-agents in parallel
 
-Each reviewer is a sub-agent unless the user's instructions name another way to run it. Issue both sub-agent calls together, in the foreground, and aggregate the reports they return. When the caller gives a reviewer a path for its report, that reviewer also writes the report there, word for word as it returns it. Until both have reported, change and commit nothing in the checkout they are reading, even when a message asks for it: they read files and run checks there.
+Each reviewer is a sub-agent unless the user's instructions name another way to run it. Give each reviewer a path for its report: the one the caller named, else one in the scratchpad. Each prompt carries that path and this rule: write the whole report there, and return one line holding the verdict, the number of findings and the path. Issue both sub-agent calls together, in the foreground, and read both files once both have returned. Until both have reported, change and commit nothing in the checkout they are reading, even when a message asks for it: they read files and run checks there.
 
 Pass on what the caller set: its scope (such as "judge against this ticket; work belonging to the spec's other tickets is out of scope") and context references to both sub-agents, and each extra check or earlier finding to the axis the caller names, or to both when it names none.
 
@@ -77,7 +77,7 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 
 ### 5. Aggregate
 
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+Present the two reports, read from their files, under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
