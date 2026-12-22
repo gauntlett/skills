@@ -18,7 +18,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 Keep one **notes directory** for the run, inside the integration worktree of step 3: at the path the project's instructions name, otherwise `docs-working/implement-spec/<spec>/`. Every subagent reads and writes it through its absolute path, so all of them see one copy. Each merge in step 6 commits what changed in it, so it is pushed with the integration branch and a run can be resumed on another machine. Keep secrets and anything copied from an environment file out of it. It holds:
 
-- `shared.md`, the brief every implementer shares: rules of the repo and the user's machine that no ticket states, the build order, file numbers and helper owners set in step 4, and how to use what worktrees share (databases, containers, caches, ports, installed tools): a scratch copy or name prefix of its own, or read-only;
+- `shared.md`, the brief every implementer shares: rules of the repo and the user's machine that no ticket states, the build order, file numbers and helper owners set in step 4, which reviewers run as Codex tasks, for which kinds of review, and in place of the sub-agent or alongside it, when the user's request or the project's CLAUDE.md names Codex for them, and how to use what worktrees share (databases, containers, caches, ports, installed tools): a scratch copy or name prefix of its own, or read-only;
 - `<ticket>-scout.md`, the scout's brief for one ticket;
 - `<ticket>-notes.md`, what that ticket's implementer leaves for later tickets: names, paths and functions it created, where it departed from its ticket, the findings it rejected with their reasons, and anything unresolved.
 

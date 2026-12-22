@@ -3,7 +3,7 @@ name: code-review
 description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
-Two-axis review of the changes since a fixed point the user supplies:
+Two-axis review of the changes since a fixed point:
 
 - **Standards**: does the code conform to this repo's documented coding standards?
 - **Spec**: does the code faithfully implement the originating issue / spec?
@@ -16,7 +16,7 @@ The issue tracker should have been provided to you. If not, tell the user to run
 
 ### 1. Pin the fixed point
 
-Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
+Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If the caller named none: when this session built the change, it is the branch the change merges into; otherwise ask for it.
 
 The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
 
@@ -24,7 +24,7 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 
 ### 2. Identify the spec source
 
-When the caller names the spec source (issue references or a path), use it and skip the search below. Otherwise look for the originating spec, in this order:
+When the caller names the spec source (issue references or a path), use it and skip the search below. When this session built the change and there is no ticket, the spec is the user's request plus the plan they approved: paste both in full into the Spec reviewer's prompt, summarise them in the PR body, and skip the search. Otherwise look for the originating spec, in this order:
 
 1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker doc.
 2. A path the user passed as an argument.
@@ -72,6 +72,7 @@ Pass on what the caller set: its scope (such as "judge against this ticket; work
 - Both diff commands and the commit list.
 - References to the spec (issue numbers or paths). The sub-agent fetches them, and the caller's context references, itself through the workflow in the tracker doc. Paste the spec's contents only when it exists nowhere the sub-agent can fetch, such as a spec written only in the conversation.
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding."
+- When the PR closes a spec or bundle whose other tickets merged earlier: a reference to that spec or bundle, and the instruction to check every requirement of it against the code as it stands, not only the diff. For a bundle, those requirements are the acceptance criteria of all its tickets, closed ones included.
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 

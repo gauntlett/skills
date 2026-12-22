@@ -21,6 +21,10 @@ List them in the spec; ask only if one changes something the user would notice.
 
 <spec-template>
 
+## Assumptions
+
+A list of the assumptions this spec makes, each with what changes if it is wrong. When the spec's main outcome rests on an assumption nobody has measured, say so beside it: the measurement is the spec's first ticket and blocks every other.
+
 ## Problem Statement
 
 The problem that the user is facing, from the user's perspective.
