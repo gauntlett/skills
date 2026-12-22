@@ -14,7 +14,7 @@ Before the first edit, call the Skill tool with "tdd" and build test-first at pr
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
-Once the full suite passes, do the pass in "Refactor before review" in AGENTS.md, and rerun the suite if it changed code.
+Once the full suite passes, do the "Refactor before review" pass, and rerun the suite if it changed code.
 
 Once done, commit your work to the current branch.
 
