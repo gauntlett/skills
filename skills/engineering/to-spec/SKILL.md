@@ -1,11 +1,13 @@
 ---
 name: to-spec
-description: "Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed."
+description: "Turn the current conversation into a spec, or a list of existing tickets into a bundle, and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed."
 ---
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know. When the user passes a wayfinder map, read it and every closed child ticket first, listed from the tracker, except those under **Out of scope**, and link the map in the spec's Further Notes.
 
 The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+
+A **bundle** is a parent issue for tickets that already exist and share only a blocker or files. When the request asks for a bundle, read [BUNDLE.md](BUNDLE.md) and follow it in place of the process below.
 
 ## Process
 
@@ -15,7 +17,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 List them in the spec; ask only if one changes something the user would notice.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
+3. Write the spec using the template below, then publish it to the project issue tracker, titled `spec: <the outcome in a few words>`. Apply the `ready-for-agent` triage label - no need for additional triage. Add the `spec` label, creating it if the tracker lacks it.
 
 <spec-template>
 
