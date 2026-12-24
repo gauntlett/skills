@@ -66,6 +66,7 @@ Pass on what the caller set: its scope (such as "judge against this ticket; work
 - Both diff commands and the commit list.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
 - The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); (b) any baseline smell you spot: name it and quote the hunk; and (c) any new or changed test that an empty, constant or inverted implementation would still pass: name the test and that implementation. Report a smell that matches a written rule (a repo standard or the user's instructions) under (a), citing that rule; report the rest under (b) as smells. A documented repo standard overrides the baseline. Skip anything tooling enforces."
+- When this session built the change: the path of a file in the scratchpad that holds, for each new or changed test, the command and the output of the run that showed it failing, or the words "not shown failing". Write that file before starting the reviewers. Add to the brief: "For a test with a failing run in that file, read the output and confirm that the test's own assertion failed. Break the code and run a test yourself only when the file has no failing run for it, or its output shows another failure."
 
 **Spec sub-agent prompt** should include:
 
